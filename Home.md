@@ -1,6 +1,6 @@
 # 🍽️ MesaÁgil
 
-<img width="480" height="360" alt="MesaAgil_Logo" src="https://github.com/user-attachments/assets/0862487a-889f-4005-819e-2a6edefd2870" />
+<img width="720" height="480" alt="MesaAgil_Logo" src="https://github.com/user-attachments/assets/0862487a-889f-4005-819e-2a6edefd2870" />
 
 
 Bienvenido a **MesaÁgil**, una aplicación diseñada para modernizar la gestión de pedidos en restaurantes y locales gastronómicos.
