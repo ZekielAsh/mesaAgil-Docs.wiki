@@ -2,7 +2,7 @@
 
 ## Caso de uso: Realizar un pedido
 
-<img width="1359" height="554" alt="Arquitectura Pedido" src="https://github.com/user-attachments/assets/2c5e3402-9fef-41f4-b5b8-27e609cd25c6" />
+<img width="1280" height="600" alt="Arquitectura Pedido" src="https://github.com/user-attachments/assets/2c5e3402-9fef-41f4-b5b8-27e609cd25c6" />
 
 ## Componentes
 
