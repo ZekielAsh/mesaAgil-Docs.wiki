@@ -1,6 +1,6 @@
 ## Diagrama de casos de uso
 
-<img width="721" height="687" alt="Entrega_uno" src="https://github.com/user-attachments/assets/ef4d0293-17f7-4d3e-9d5d-8bf1bf2a2961" />
+<img width="676" height="730" alt="Entrega_uno" src="https://github.com/user-attachments/assets/e6bd1cfa-555e-4020-88b5-2a60bc53cb0a" />
 
 > 🟠 Funcionalidad editada
 > 🟢 Funcionalidad nueva
@@ -19,6 +19,7 @@
 
 ***
 
+
 ## Modificados
 * Ver menu
   * El cliente al usar la app lo primero que ve es la pantalla del menu
@@ -36,3 +37,6 @@
 
 * Administrar categorias de comidas
   * El admin puede crear, editar, modificar y eliminar categorias para las comidas
+
+* Habilitar/Deshabilitar comidas
+  * El admin puede habilitar y deshabilitar las comidas que se mostraran en el menu
