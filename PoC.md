@@ -3,4 +3,4 @@
 
 > 🟢 Funcionalidad nueva
 > 🟠 Funcionalidad editada
-> ⚪ Funcionalidad sin modificacion
+> ⚫ Funcionalidad sin modificacion
