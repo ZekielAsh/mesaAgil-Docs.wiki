@@ -2,17 +2,25 @@
 
 ### Qué se agregó/modificó en esta iteración
 
-Para esta segunda entrega con ayuda de la retroalimentación recibida en la entrega 1 nos enfocamos principalmente en terminar las Historias de Usuario que adeudábamos de la entrega 1 que es la separación en perfiles, además de eso agregamos filtro de ordenes, acceso a la mesa mediante QR, pedir cuenta ahora funciona con un flujo completo y varios pequeños cambios que mejoraran la experiencia de usuario.
+Para esta segunda entrega, y en base a la retroalimentación recibida durante la entrega anterior, nos enfocamos principalmente en completar las Historias de Usuario pendientes relacionadas con la separación de perfiles y accesos dentro de la aplicación.
 
-- **Administración mesas**: permite crear, modificar mesas.
-- **Filtro de ordenes**: facilita al cliente la búsqueda de comidas.
-- **Pedido de cuenta como cliente**: se modifico permitiendo ahora que cuando el cliente pida la cuenta no le permita sumar mas comidas al pedido.
-- **Manejo de pedidos de cuentas de mesas**: permite a los empleados(mozos) visualizar que mesas piden la cuenta.
-- **Cambio de estado de comidas**: ahora del lado de la cocinas se puede visualizar las peticiones de comidas de las mesas y modificar su estado.
-- **Mejora de UX/UI**: ahora queda mas claro la pantalla de Login y además se resalto el menú para que se distinga cual es el menú.
-- **Habilitar/Deshabilitar mesas**: ahora el administrador podrá modificar las mesas para mostrar algunas y otras no.
-- **Acceso del cliente por QR**: permite al cliente acceder a la mesa atreves de un QR dado por el personal del establecimiento.
-- **Eliminación de herramientas temporales de testing**: Se eliminó el sistema ProfileSwitcher utilizado durante etapas tempranas de desarrollo para simular perfiles dentro de una misma experiencia. La nueva arquitectura separada volvió innecesaria esta herramienta debido a la existencia de flujos reales diferenciados.
+A partir de este objetivo se avanzó hacia una arquitectura basada en experiencias diferenciadas para clientes y personal del establecimiento, incorporando autenticación mediante credenciales para empleados, acceso mediante códigos QR para clientes y sesiones asociadas a mesas.
+
+Además, se agregaron nuevas funcionalidades orientadas a mejorar la operación diaria del restaurante, como la administración de mesas, la gestión de solicitudes de cuenta, la actualización de estados de preparación de comidas y nuevas herramientas de filtrado y navegación en el menú para los clientes.
+
+* **Autenticación del personal**: acceso mediante credenciales para administradores, mozos y personal de cocina.
+* **Separación de experiencias**: división definitiva entre la experiencia del cliente y la experiencia del establecimiento.
+* **Acceso del cliente mediante QR**: ingreso automático a una mesa a través de un código QR único.
+* **Sesiones por mesa**: cada mesa posee una sesión propia que permite identificar y mantener el contexto del cliente.
+* **Administración de mesas**: creación, modificación, habilitación y deshabilitación de mesas.
+* **Protección de rutas**: restricción de acceso según el perfil autenticado y validación de sesiones activas.
+* **Gestión de pedidos y cuentas**: se completó el flujo de solicitud y cierre de cuentas, evitando modificaciones posteriores al pedido de cuenta.
+* **Gestión de órdenes de cocina**: visualización y actualización de estados de preparación.
+* **Filtro de categorías**: facilita a los clientes encontrar comidas de interés dentro del menú.
+* **Mejoras de UX/UI**: mejoras visuales en la pantalla de inicio de sesión y en la visualización del menú.
+* **Integración de ZXing**: incorporación de una nueva tecnología para generación y lectura de códigos QR.
+* **Eliminación de herramientas temporales de testing**: se eliminó el sistema ProfileSwitcher debido a la separación definitiva entre experiencias.
+
 
 ### Decisiones tomadas
 
@@ -22,17 +30,26 @@ Se decidió utilizar códigos QR como núcleo del flujo de ingreso de clientes p
 
 ### Persistencia histórica de mesas
 
-Se decidió no implementar eliminación física de mesas debido a que las mismas estarán vinculadas a estadísticas e información histórica del establecimiento.
-Como alternativa se implementó un sistema de habilitación y deshabilitación.
+Se decidió no implementar una eliminación física de mesas debido a que las mismas estarán vinculadas a estadísticas e información histórica del establecimiento.
+Como alternativa, se implementó un sistema de habilitación y deshabilitación.
+
+### Gestión de sesiones por mesa
+
+Se decidió asociar las sesiones de cliente a mesas específicas en lugar de cuentas de usuario tradicionales. Con esto se busca simplificar el flujo de acceso mediante QR y permite mantener contexto para pedidos, cuentas y futuras estadísticas.
 
 ### Separación definitiva de experiencias
 
 Se optó por abandonar el enfoque inicial de experiencia unificada y avanzar hacia una separación completa entre cliente y establecimiento.
 Se decidió mantener una arquitectura Progressive Web App (PWA) para permitir acceso inmediato desde dispositivos móviles sin requerir instalación obligatoria. Esto resulta especialmente útil para el flujo de ingreso mediante QR.
 
+### Incorporación de ZXing
+
+Se decidió incorporar ZXing como nueva tecnología en el proyecto. Esto se hizo con el objetivo de permitir la generación y lectura de códigos QR.
+
+
 ### Desafíos técnicos encontrados
 
-- Separar correctamente los flujos de cliente y establecimiento sin duplicar lógica de navegación.
+- Separar correctamente los flujos de cliente y establecimiento sin duplicar la lógica de navegación.
 - Mantener persistencia de sesiones temporales asociadas a mesas.
 - Implementar protección de rutas para evitar accesos indebidos.
 - Reestructurar el modelo de perfiles existente para soportar usuarios temporales y usuarios autenticados.
@@ -52,76 +69,105 @@ Se decidió mantener una arquitectura Progressive Web App (PWA) para permitir ac
 
 ---
 
-## US-01 - Acceso a perfil admin con credenciales(deuda de anterior entrega)
+## US-07 - Autenticación y gestión de sesión del personal
 
 ### Actores
-- Admin
+
+* Admin
+* Mozo
+* Cocina
 
 ### Descripción
-Como administrador quiero iniciar sesión para acceder a funcionalidades de gestión.
+
+Como personal del establecimiento quiero iniciar y cerrar sesión para acceder a las funcionalidades correspondientes a mi rol dentro de la aplicación.
 
 ### Valor que aporta
-- Permite acceder al perfil admin
-- Como admin se puede modificar el menú, crear categorías, comidas, ver estadísticas y habilitar mesas.
+
+* Permite acceder a funcionalidades específicas según el rol.
+* Mejora la seguridad del sistema.
+* Evita accesos no autorizados a herramientas internas.
+* Facilita el cambio de usuario dentro del establecimiento.
 
 ### Criterios de aceptación
-- El administrador puede ingresar usuario y contraseña
 
-Ambos campos son obligatorios
-- Si las credenciales son correctas se redirige al panel de administración
-- Si son incorrectas se muestra un mensaje de error claro
-- La sesión se mantiene activa mientras el usuario navega
-- Existe opción para cerrar sesión
+* El usuario puede ingresar usuario y contraseña.
+* Ambos campos son obligatorios.
+* Si las credenciales son correctas, se redirige al panel correspondiente.
+* Si las credenciales son incorrectas, se muestra un mensaje de error claro.
+* La sesión se mantiene activa mientras el usuario navega.
+* Existe una opción para cerrar sesión.
+* Al cerrar sesión, el usuario es redirigido a la pantalla de inicio de sesión.
+* El usuario no puede acceder a funcionalidades protegidas sin autenticarse nuevamente.
+* Cada rol visualiza únicamente las funcionalidades permitidas para su perfil.
 
 ---
 
-## US-02 - Acceso a perfil cocinas con credenciales(deuda de anterior entrega)
+## US-08 - Acceso a mesa mediante QR
 
 ### Actores
-- Cocinas
+
+* Cliente
+* Admin
 
 ### Descripción
-Como empleado del lado de cocina quiero iniciar sesión en el sistema para acceder a las funcionalidades según mi rol.
+
+Como administrador quiero generar códigos QR únicos para cada mesa y como cliente quiero utilizarlos para acceder automáticamente a la sesión correspondiente y realizar pedidos dentro del establecimiento.
 
 ### Valor que aporta
-- Permite acceder al perfil de Cocina
-- Como Cocina se puede ver los pedidos de comidas de las mesas y modificar su estado.
+
+* Simplifica el acceso del cliente.
+* Elimina la necesidad de autenticación manual.
+* Permite identificar automáticamente la mesa asociada.
+* Mantiene el contexto de navegación y pedidos mediante sesiones de mesa.
+* Reduce fricción durante el ingreso al sistema.
 
 ### Criterios de aceptación
-- El empleado de cocina puede ingresar usuario y contraseña
 
-Ambos campos son obligatorios
-- Si las credenciales son correctas se redirige al panel de cocina
-- Si son incorrectas se muestra un mensaje de error claro
-- La sesión se mantiene activa mientras el usuario navega
-- Existe opción para cerrar sesión
+* El sistema genera un código QR único para cada mesa.
+* El administrador puede visualizar el QR asociado a una mesa.
+* Cada mesa posee una sesión única asociada.
+* Al escanear el QR, el cliente accede automáticamente a la sesión de la mesa.
+* El sistema identifica correctamente la mesa vinculada.
+* El cliente puede visualizar el menú correspondiente.
+* El cliente puede realizar pedidos y solicitar la cuenta.
+* El QR permanece asociado a la misma mesa aunque se reinicie la aplicación.
+* Las mesas deshabilitadas no permiten iniciar nuevas sesiones.
 
 ---
 
-## US-03 - Acceso a perfil mozo con credenciales(deuda de anterior entrega)
+## US-09 - Administración de mesas
 
 ### Actores
-- Mozo
+
+* Admin
 
 ### Descripción
-Como empleado del lado de mozo quiero iniciar sesión en el sistema para acceder a las funcionalidades según mi rol.
+
+Como administrador quiero gestionar las mesas del establecimiento para controlar su disponibilidad y permitir el acceso de clientes mediante códigos QR.
 
 ### Valor que aporta
-- Permite acceder al perfil de Staff
-- Como Staff se puede ver las solicitudes de pedido de cuenta y cerrarlos
+
+* Permite administrar la disponibilidad de mesas.
+* Facilita la organización del salón.
+* Permite controlar el acceso de clientes al sistema.
+* Conserva información histórica asociada a cada mesa.
 
 ### Criterios de aceptación
-- El empleado de mozo puede ingresar usuario y contraseña
 
-Ambos campos son obligatorios
-- Si las credenciales son correctas se redirige al panel de staff
-- Si son incorrectas se muestra un mensaje de error claro
-- La sesión se mantiene activa mientras el usuario navega
-- Existe opción para cerrar sesión
+* El administrador puede crear mesas.
+* El administrador puede modificar mesas existentes.
+* Cada mesa posee un identificador único.
+* No se permiten mesas duplicadas.
+* El sistema confirma la creación de una mesa.
+* El sistema confirma la modificación de una mesa.
+* El administrador puede habilitar mesas.
+* El administrador puede deshabilitar mesas.
+* Las mesas deshabilitadas no permiten nuevas sesiones.
+* El estado de la mesa se refleja correctamente en el sistema.
 
 ---
 
-## US-04 - Visualización de órdenes de comidas activas
+## US-10 - Visualización de órdenes de comidas activas
 
 ### Actores
 - Cocina
@@ -130,7 +176,7 @@ Ambos campos son obligatorios
 Como empleado de cocina quiero visualizar las órdenes de comidas activas para poder gestionar su preparación.
 
 ### Valor que aporta
-- Permite a cocina conocer las órdenes pendientes de preparación.
+- Permite a la cocina conocer las órdenes pendientes de preparación.
 - Facilita el seguimiento del estado de cada comida solicitada por los clientes.
 
 ### Criterios de aceptación
@@ -144,7 +190,7 @@ Como empleado de cocina quiero visualizar las órdenes de comidas activas para p
 
 ---
 
-## US-05 - Visualización del menú agrupado por categorías
+## US-11 - Visualización del menú agrupado por categorías
 
 ### Actores
 - Cliente
@@ -165,7 +211,7 @@ Como cliente quiero ver las comidas del menú ordenadas por categorías para enc
 
 ---
 
-## US-06 - Cambiar estado de orden de comida
+## US-12 - Cambiar estado de orden de comida
 
 ### Actores
 - Cocina
@@ -174,7 +220,7 @@ Como cliente quiero ver las comidas del menú ordenadas por categorías para enc
 Como personal de cocina quiero cambiar el estado de los ítems de un pedido para poder gestionar su preparación.
 
 ### Valor que aporta
-- Ahora del lado de cocina se puede ver las ordenes de comidas de todas las mesas
+- Ahora del lado de cocina se puede ver las órdenes de comidas de todas las mesas
 - Permite modificar el estado de las comidas.
 
 ### Criterios de aceptación
@@ -185,7 +231,7 @@ Como personal de cocina quiero cambiar el estado de los ítems de un pedido para
 
 ---
 
-## US-07 - Mejora visual de la pantalla de inicio de sesión
+## US-13 - Mejora visual de la pantalla de inicio de sesión
 
 ### Actores
 - Admin
@@ -206,31 +252,10 @@ Como usuario del establecimiento quiero una manera de cerrar mi sesión de perfi
 - Los campos de ingreso son fácilmente identificables.
 - La interfaz permite comprender claramente el propósito de cada campo.
 
----
-
-## US-08 - Cierre de sesión de usuario del establecimiento
-
-### Actores
-- Admin
-- Mozo
-- Cocina
-
-### Descripción
-Como usuario del establecimiento quiero cerrar la sesión de mi perfil actual para evitar dejarla abierta o acceder con otro perfil.
-
-### Valor que aporta
-- Permite cambiar de perfil sin inconvenientes.
-- Evita accesos no deseados a sesiones activas.
-
-### Criterios de aceptación
-- Existe un botón para cerrar sesión visible desde la aplicación.
-- Al seleccionar el botón se finaliza la sesión actual.
-- Luego de cerrar sesión el usuario es redirigido a la pantalla de inicio de sesión.
-- El usuario no puede acceder a funcionalidades protegidas sin volver a autenticarse.
 
 ---
 
-## US-09 - Mejora de UI en menú
+## US-14 - Mejora de UI en menú
 
 ### Actores
 - Cliente
@@ -239,14 +264,14 @@ Como usuario del establecimiento quiero cerrar la sesión de mi perfil actual pa
 Como usuario cliente quiero que se resalte el menú para adaptarme mejor al buscarlo en pantalla.
 
 ### Valor que aporta
-- Ayuda al usuario en diferenciar que o donde esta el menú.
+- Ayuda al usuario a diferenciar si se encuentra en el menú.
 
 ### Criterios de aceptación
 - Ver una separación clara visualmente de donde comienza el menú
 
 ---
 
-## US-10 - Filtro para categorias
+## US-15 - Filtro para categorias
 
 ### Actores
 - Cliente
@@ -267,7 +292,7 @@ Como cliente quiero filtrar las comidas del menú por categorías para visualiza
 
 ---
 
-## US-11 - Bloquear pedidos tras pedido de cuenta
+## US-16 - Bloquear pedidos tras pedido de cuenta
 
 ### Actores
 - Establecimiento
@@ -276,17 +301,17 @@ Como cliente quiero filtrar las comidas del menú por categorías para visualiza
 Como establecimiento, quiero bloquear nuevos pedidos luego de solicitar la cuenta para evitar modificaciones posteriores al cierre.
 
 ### Valor que aporta
-- Evitar que el cliente solicite mas comidas si ya ha solicitado el pedido de cuenta.
+- Evitar que el cliente solicite más comidas si ya ha solicitado el pedido de cuenta.
 
 ### Criterios de aceptación
 - No deben aceptarse nuevos pedidos tras solicitar la cuenta.
-- Si se intenta agregar un nuevo pedido debe mostrarse un mensaje de error al cliente.
+- Si se intenta agregar un nuevo pedido, debe mostrarse un mensaje de error al cliente.
 - Los pedidos anteriores deben seguir visibles.
 - El sistema debe informar que la mesa se encuentra en proceso de cierre.
 
 ---
 
-## US-12 - Visualizar pedidos de cuenta del lado del Staff
+## US-17 - Visualizar pedidos de cuenta del lado del staff
 
 ### Actores
 - Mozo(Staff)
@@ -296,112 +321,12 @@ Como empleado del establecimiento, quiero ver las solicitudes de cuenta de las m
 
 ### Valor que aporta
 - Responder rápido cuando una mesa solicita la cuenta
-- Poder cerrar la cuenta una vez terminado la parte del pagó
+- Poder cerrar la cuenta una vez terminado la parte del pago
 
 ### Criterios de aceptación
 - Ver las solicitudes de cuenta de las mesa
 - Poder cerrar un pedido de cuenta de una mesa
 - El estado de la solicitud debe permanecer visible hasta resolverse.
-
----
-
-## US-13 - Generar código QR
-
-### Actores
-- Admin
-
-### Descripción
-Como administrador del establecimiento, quiero que cada mesa posea un código QR único para permitir que los clientes accedan rápidamente a su sesión desde dispositivos móviles.
-
-### Valor que aporta
-- Permite generar QR por mesas
-
-### Criterios de aceptación
-- El sistema debe generar un QR único por mesa.
-- El QR debe permanecer asociado a la mesa aunque se reinicie la sesión.
-- El administrador debe poder visualizar o descargar el QR.
-- El QR debe redirigir a la sesión correspondiente de la mesa.
-
----
-
-## US-14 - Acceder a sesión de mesa con QR
-
-### Actores
-- Cliente
-
-### Descripción
-Como cliente, quiero acceder automáticamente a la sesión de una mesa escaneando su QR para visualizar el menú y realizar pedidos.
-
-### Valor que aporta
-- Acceder a la mesa mediante QR
-- Acceder rápidamente a la mesa
-
-### Criterios de aceptación
-- Al escanear el QR, el cliente debe ingresar a la sesión de la mesa.
-- El cliente debe visualizar el menú asociado al establecimiento.
-- El cliente debe de poder realizar pedidos de comidas y/o pedir a cuenta
-- El sistema debe identificar correctamente la mesa vinculada.
-
----
-
-## US-15 - Crear y modificar mesa
-
-### Actores
-- Admin
-
-### Descripción
-Crear y modificar mesas para poder gestionar el salón del restaurante.
-
-### Valor que aporta
-- Permite crear nuevas mesas para clientes
-- Permite editar las mesas
-
-### Criterios de aceptación
-- El administrador debe poder agregar mesas
-- Las mesas se diferencian por un código o identificador
-- El identificador es obligatorio
-- No se permiten mesas duplicadas
-- La mesa se guarda correctamente
-- Se muestra confirmación al crear
-- El administrador puede editar una mesa
-- Se muestra confirmación antes de editar
-
----
-
-## US-16 - Crear y modificar mesa
-
-### Actores
-- Admin
-
-### Descripción
-Como administrador, quiero habilitar o cerrar mesas para controlar su disponibilidad dentro del establecimiento.
-
-### Valor que aporta
-- Permite al administrador habilitar una mesa o deshabilitar para en caso de que una mesa se agregue o no deba usarse
-
-### Criterios de aceptación
-- El personal autorizado debe poder habilitar mesas.
-- El personal autorizado debe poder cerrar mesas.
-- Las mesas cerradas no deben aceptar nuevas sesiones.
-- El estado debe reflejarse visualmente en el sistema.
-
----
-
-## US-17 - Crear sesión por mesa
-
-### Actores
-- Admin
-
-### Descripción
-Como administrador quiero que se inicie una sesión para pedir comidas al crear una mesa.
-
-### Valor que aporta
-- Al crear una mesa ahora se crea una sesión para el cliente.
-
-### Criterios de aceptación
-- Se debe crear una sesión cuando el administrador crea una mesa.
-- La sesión es única para la mesa.
-- Se debe mostrar en pantalla si la mesa no posee una sesión.
 
 ---
 
@@ -415,7 +340,9 @@ Como administrador quiero que se inicie una sesión para pedir comidas al crear 
 El cliente accede solamente por QR dado por el admin(por ahora)
 
 ### Valor que aporta
-- Separación clara de que para vera cliente y que parte los empleados del establecimiento.
+- Permite ofrecer experiencias diferenciadas para clientes y personal del establecimiento.
+- Facilita la escalabilidad futura del sistema al separar responsabilidades y funcionalidades según el perfil.
+- Refuerza la seguridad y el control de acceso a las herramientas internas del negocio.
 
 ### Criterios de aceptación
 - El personal accede mediante autenticación.
