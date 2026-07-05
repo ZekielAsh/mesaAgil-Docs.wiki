@@ -2,11 +2,15 @@
 
 ## Qué se agregó/modificó en esta iteración
 
-Durante esta iteración se realizaron mejoras enfocadas en optimizar las herramientas de administración del restaurante y fortalecer el flujo de trabajo del personal de atención.
+Durante esta iteración se realizaron mejoras enfocadas en optimizar las herramientas de administración del restaurante, fortalecer el flujo de trabajo del personal de atención y mejoras visuales dentro de la app.
 
 En el módulo de estadísticas se incorporaron nuevas capacidades de análisis, incluyendo el período anual, mejoras en la visualización e interacción de los gráficos y la posibilidad de exportar la información en formato PDF para facilitar su consulta y conservación.
 
 Por otra parte, se rediseñó parte del sistema de gestión de mesas y sesiones, permitiendo al personal administrar únicamente las mesas bajo su responsabilidad, mejorar el monitoreo del estado del salón y mantener sincronizadas las acciones realizadas entre el staff y los clientes mediante WebSockets.
+
+Del lado del cliente se mejoro la UI del resumen de orden, se agrego la posibilidad de cancelar ordenes y además ahora el staff podrá cancelar un pedido de cuenta de una mesa.
+
+En los formularios del lado de administración se mejoro la UI/UX y además se implemento la posibilidad de adjuntar una imagen de tu dispositivo.
 
 ### Principales funcionalidades incorporadas
 
@@ -18,6 +22,12 @@ Por otra parte, se rediseñó parte del sistema de gestión de mesas y sesiones,
 - Incorporación del período anual dentro del módulo de estadísticas.
 - Mejoras de visualización e interacción en los gráficos estadísticos.
 - Exportación de estadísticas en formato PDF.
+- Adjuntar imagen de tu dispositivo local.
+- Mejoras de visualización en formularios de administración.
+- Mejoras de visualización del resumen de orden del cliente.
+- Cancelar comandas pendientes del lado del cliente.
+- Poder cancelar un pedido de cuenta de una mesa por parte del personal.
+- Se corrigió el horario utilizado localmente.
 
 ---
 
@@ -45,6 +55,10 @@ Esta decisión busca evitar conflictos cuando múltiples usuarios utilizan la ap
 
 Se realizaron modificaciones sobre la visualización de los gráficos para mejorar la lectura de la información, reducir la sobrecarga visual y facilitar la interacción con los distintos indicadores.
 
+### Ampliación de incorporación de imágenes en formularios
+
+Se agrego la posibilidad de adjuntar imágenes en formularios del front por lo que se decidió en el back guardar esas imagenes en una carpeta localmente y crear una URL para poder acceder hacia esa imagen.
+
 ---
 
 ## Desafíos técnicos encontrados
@@ -66,6 +80,10 @@ La incorporación de restricciones para el personal implicó modificar la lógic
 ### Sincronización de sesiones en tiempo real
 
 Fue necesario extender la comunicación mediante WebSockets para garantizar que los cambios realizados sobre las sesiones de una mesa se reflejaran inmediatamente tanto para el personal como para los clientes asociados.
+
+### Arreglo de horario local de la app
+
+Anteriormente la app usaba para los parámetros de tiempo un tipo de dato que no guardaba el horario según la localización por lo que se tuvo que refactorizar todas las partes dentro del back donde se utilizaran datos de fechas o tiempo.
 
 ---
 
@@ -176,3 +194,74 @@ Como administrador quiero disponer de herramientas de visualización, interacci�
 - El administrador dispone de una opción para descargar las estadísticas.
 - El reporte se genera en formato PDF.
 - El documento incluye la información estadística correspondiente a los períodos disponibles.
+
+# US-24 - Detalles de pedidos en resumen de orden
+
+## Actores
+
+- Cliente
+
+## Descripción
+
+Como cliente quiero ver los detalles de cada pedido que hago y poder cancelarlos.
+
+## Valor que aporta
+
+- Visualizar detalladamente nombre de comida, cantidad, precio, estado, y acciones a realizar sobre cada comida.
+- Dar la posibilidad al cliente de cancelar una comanda que no haya sido preparada por cocina aún.
+
+## Criterios de aceptación
+
+### Mejoras visuales del resumen de orden
+
+- El título ahora resalta más y da información acerca de lo que se esta mostrando en esa pantalla
+- El estado de una comanda ahora se diferencian con colores
+
+### Acción de cancelar comanda
+
+- Ahora el cliente puede cancelar una comanda si y solo si esta en estado pendiente
+
+# US-25 - Mejora visual de formularios y posibilidad de adjuntar imagen
+
+## Actores
+
+- Admin
+
+## Descripción
+
+- Como administrador quiero poder distinguir mejor los formularios y poder adjuntar además de URL una imagen local al llenarlos para entender que formulario estoy llenando.
+
+## Valor que aporta
+
+- Una mejora de experiencia de usuario para el administrador a la hora de llenar formularios y además la posibilidad de adjuntar imágenes que tengas localmente en tu dispositivo.
+
+## Criterios de aceptación
+
+### Mejoras visuales en formularios
+
+- Ahora la paleta de colores de los formularios sigue la misma que la de la app.
+- Se distinguen cada campo de dentro de un formulario con titulo sobre cada uno.
+
+### Adjuntar imagen en formularios
+
+- Ahora en el formulario de editar y crear una comida esta la posibilidad de agregar imagen por URL o con una imagen de tu dispositivo local.
+
+# US-26 - Cancelar pedidos de cuenta
+
+## Actores
+
+- Staff
+
+## Descripción
+
+- Como Staff quiero poder cancelar un pedido de cuenta del cliente para permitir al cliente seguir pidiendo por si fue un error.
+
+## Valor que aporta
+
+- Da la posibilidad al cliente de reanudar su cuenta y seguir pidiendo comidas si pidió la cuenta por error o se arrepintió.
+
+## Criterios de aceptación
+
+- Visualizar un botón para cancelar un pedido de cuenta.
+- Al cancelar el pedido de cuenta ese mismo cliente debe poder seguir pidiendo mas comandas.
+
